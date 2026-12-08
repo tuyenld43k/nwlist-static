@@ -40,7 +40,7 @@ SITES = {
     "nwlist": {
         "src": "http://localhost:8080",
         "public": "https://nwlist.info",
-        "seeds": ["/", "/robots.txt", "/wp-sitemap.xml",
+        "seeds": ["/", "/robots.txt", "/ads.txt", "/wp-sitemap.xml",
                   "/wp-content/themes/nwlist-story/assets/favicon/site.webmanifest",
                   "/wp-content/themes/nwlist-story/assets/favicon/favicon.ico"],
         "query_routes": ["story", "chapter"],
