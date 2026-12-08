@@ -1,0 +1,130 @@
+/*
+ * Every ad wrapper is visible (never [hidden]) from first paint so its
+ * reserved-height space exists before ads.js runs â that's what prevents
+ * CLS when the ad populates. The height itself comes from --nwl-h-d /
+ * --nwl-h-m custom properties set inline per placement (only for
+ * breakpoints that actually have ad code â see includes/render.php), so an
+ * unconfigured breakpoint's slot collapses to 0 with no visible box.
+ *
+ * This sizing is driven by plain CSS media queries, which are always
+ * correct regardless of load timing. Only ads.js's *decision of which
+ * template to clone* needs the getComputedStyle-avoiding matchMedia check
+ * (see assets/js/ads.js) â CSS itself never has that race.
+ */
+
+.nwl-ad-slot {
+	display: block;
+	min-height: var(--nwl-h-m, 0px);
+	margin: 0;
+	overflow: hidden;
+	text-align: center;
+}
+
+@media (min-width: 768px) {
+	.nwl-ad-slot {
+		min-height: var(--nwl-h-d, 0px);
+	}
+}
+
+.nwl-ad-slot--filled {
+	margin: 20px 0;
+}
+
+.nwl-ad-slot template {
+	display: none;
+}
+
+/* In-feed slots inside .story-grid (CSS grid) must span every column, or
+   they'd occupy a single grid cell and look like a broken card. */
+.nwl-ad-slot--grid-span {
+	grid-column: 1 / -1;
+}
+.nwl-ad-slot--grid-span.nwl-ad-slot--filled {
+	margin: 8px 0;
+}
+
+/* ---------------------------------------------------------------------
+   Desktop sticky sidebar rail (chapter page)
+   Positioned in fixed viewport coordinates, clear of the reading column at
+   every reader-width setting (column tops out at 820px â see theme.css
+   html[data-reader-width="wide"] .chapter-content-wrap), so it can never
+   overlap the text it sits beside.
+   --------------------------------------------------------------------- */
+.nwl-ad-rail {
+	display: none;
+}
+
+@media (min-width: 1440px) {
+	.nwl-ad-rail.nwl-ad-slot--filled {
+		display: block;
+		position: fixed;
+		top: calc(var(--header-height, 68px) + 24px);
+		left: calc(50% + 410px + 24px);
+		width: 300px;
+		max-height: calc(100vh - var(--header-height, 68px) - 48px);
+		z-index: 10;
+		margin: 0;
+	}
+}
+
+/* ---------------------------------------------------------------------
+   Mobile dismissible sticky anchor (chapter page)
+   --------------------------------------------------------------------- */
+.nwl-ad-anchor-wrap {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.nwl-ad-anchor-wrap:has(.nwl-ad-slot--filled) {
+		display: flex;
+		align-items: center;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 40;
+		background: var(--bg, #fff);
+		border-top: 1px solid var(--border, #ddd);
+		padding-right: 28px;
+		box-sizing: border-box;
+	}
+}
+
+.nwl-ad-anchor-wrap .nwl-ad-slot {
+	flex: 1 1 auto;
+	margin: 0;
+}
+
+.nwl-ad-anchor-dismiss {
+	position: absolute;
+	top: 2px;
+	right: 4px;
+	width: 24px;
+	height: 24px;
+	line-height: 22px;
+	border: none;
+	background: transparent;
+	font-size: 18px;
+	cursor: pointer;
+	color: inherit;
+}
+
+.nwl-ad-anchor-wrap[hidden] {
+	display: none !important;
+}
+
+/* Explicit desktop-only/mobile-only markers, redundant with the per-
+   breakpoint --nwl-h-* sizing above but kept as a second, independent
+   layer â belt-and-braces against any future placement that ends up with
+   code on both breakpoints but should still be restricted visually. */
+@media (max-width: 767px) {
+	.nwl-ad-desktop-only { display: none !important; }
+}
+@media (min-width: 768px) {
+	.nwl-ad-mobile-only { display: none !important; }
+}
+
+/* Header/footer wrappers: no visible box until an ad is actually cloned in. */
+.ad-slot-wrap:not(:has(.nwl-ad-slot--filled)) {
+	display: contents;
+}
